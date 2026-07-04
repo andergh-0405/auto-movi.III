@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
 class Welcomescreen extends StatelessWidget {
-  const Welcomescreen({super.key});
+  final  cambiarTema;
+  const Welcomescreen(this.cambiarTema,{super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(actions: [
+        IconButton(onPressed: ()=>cambiarTema(), icon: Icon(Icons.brightness_medium))
+      ],),
       body: Container(
         decoration: BoxDecoration(
           image: DecorationImage(

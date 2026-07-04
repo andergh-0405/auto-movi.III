@@ -1,3 +1,4 @@
+import 'package:app_12/main.dart';
 import 'package:flutter/material.dart';
 
 class Guardarscreen extends StatelessWidget {
@@ -5,37 +6,81 @@ class Guardarscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(),
-      body: formulario(),
-    );
+    return Scaffold(appBar: AppBar(), body: formulario());
   }
 }
 
-Widget formulario(){
+////////////////////////////////////////////////////////////
+class formulario extends StatefulWidget {
+  const formulario({super.key});
+
+  @override
+  State<formulario> createState() => _formularioState();
+}
+
+class _formularioState extends State<formulario> {
   TextEditingController placa = TextEditingController();
   TextEditingController marca = TextEditingController();
   TextEditingController precio = TextEditingController();
 
-  return (
-    Center( child: Container(
-      width: 350,
-      child: Column( 
+  bool ocultar = false;
+  void setOcultar() {
+    setState(() {
+      ocultar = !ocultar;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return (Center(
+      child: Container(
+        width: 350,
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: placa,
-            ),
-            TextField(
-              controller: marca,
-            ),
+            TextField(controller: placa),
+            TextField(controller: marca),
             TextField(
               controller: precio,
+              obscureText: ocultar,
+              decoration: InputDecoration(
+                prefixIcon: Icon(Icons.password_outlined),
+                suffixIcon: IconButton(
+                  onPressed: () => setOcultar(),
+                  icon: ocultar
+                        ? Icon(Icons.remove_red_eye_rounded)
+                        : Icon(Icons.remove_red_eye_outlined)
+                ),
+              ),
             ),
-      
-            ElevatedButton(onPressed: ()=>(), child: Text("Guardar"))
-      
-          ],),
-    ),)
-  );
+
+            ElevatedButton(
+              onPressed: () => guardar(placa, marca, precio),
+              child: Text("Guardar"),
+            ),
+
+            FilledButton(
+              onPressed: () => Navigator.pushNamed(context, "/leer"),
+              child: Text("Leer"),
+            ),
+          ],
+        ),
+      ),
+    ));
+  }
+}
+
+/////////////////////////////////////////////////////////////
+
+Future<void> guardar(placa, marca, precio) async {
+  await supabase
+      .from('auto') //Nombre de la tabla
+      .insert(
+        //campos y datos de la tabla
+        {
+          'placa': placa.text,
+          'marca': marca.text,
+          'precio': double.parse(precio.text),
+        },
+      );
 }
